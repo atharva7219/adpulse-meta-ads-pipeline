@@ -1,0 +1,74 @@
+# AdPulse — System Architecture
+
+## 1. Overview
+
+AdPulse is a Meta Ads data engineering pipeline built using Databricks, Python, PySpark and Delta Lake.
+
+It extracts advertising insights from the Meta Marketing API and transforms them into structured campaign performance datasets.
+
+## 2. Data Flow
+
+```text
+Meta Marketing API
+        |
+        v
+Python API Ingestion
+        |
+        v
+Bronze Delta Layer
+Raw advertising records
+        |
+        v
+Silver Delta Layer
+Cleaning, validation, deduplication
+        |
+        +----> Quarantine Table
+        |
+        v
+Gold Delta Layer
+Campaign-level aggregations
+        |
+        v
+SCD Type 2 Campaign History
+```
+
+## 3. Main Components
+
+| Component | Responsibility |
+|---|---|
+| Meta Marketing API | Advertising data source |
+| Python | API extraction and pagination |
+| PySpark | Data transformation |
+| Bronze | Raw data storage |
+| Silver | Cleaned and validated data |
+| Gold | Business-level aggregations |
+| Delta Lake | Reliable storage and MERGE |
+| Watermark | Incremental processing |
+| Audit | Execution tracking |
+| Databricks Jobs | Scheduled execution |
+
+## 4. Data Quality
+
+The Silver layer performs:
+- Data type conversions
+- Required field validation
+- Duplicate detection
+- Invalid record quarantine
+
+## 5. Incremental Processing
+
+The pipeline reads the last successful date from the watermark control table and processes a configurable lookback window.
+
+The watermark is updated after successful transformations.
+
+## 6. SCD Type 2
+
+Campaign history is maintained using effective start dates, effective end dates and a current-record indicator.
+
+The current implementation tracks campaign name changes.
+
+## 7. Monitoring
+
+The audit table tracks execution status, timestamps, record counts and error messages.
+
+Databricks Jobs provide scheduled execution.
